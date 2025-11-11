@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Mensajes de WhatsApp</title>
+    <!-- Carga de Tailwind CSS para estilos modernos y responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuración de color y fuente con Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#128C7E',
+                        'whatsapp-green': '#25D366',
+                        'whatsapp-light': '#E5DDD5',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para el input del teléfono */
+        .phone-input-group {
+            display: flex; /* Asegura que los elementos internos estén en línea */
+            align-items: center; /* Alinea verticalmente los ítems */
+        }
+        .phone-input-group input[type="text"] {
+            padding-left: 1rem; /* Ajustado para mejor separación */
+            border-top-left-radius: 0rem;
+            border-bottom-left-radius: 0rem;
+            border-left: 0; /* Remueve el doble borde entre el prefijo y el input */
+        }
+        .phone-input-group span {
+            height: 100%;
+            /* Ajuste de relleno para que coincida con la altura del input */
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+        }
+        /* Estilo para el botón de WhatsApp */
+        .whatsapp-button {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .whatsapp-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-whatsapp-light min-h-screen p-4 flex items-center justify-center font-sans">
+
+    <div class="bg-white p-6 md:p-10 rounded-xl shadow-2xl w-full max-w-lg">
+        <h1 class="text-3xl font-bold text-primary-blue mb-4 text-center">
+            Generador de Mensajes WhatsApp
+        </h1>
+        <p class="text-gray-600 mb-6 text-center text-sm">
+            Selecciona la opción de mensaje y luego ingresa el número de celular del destinatario.
+        </p>
+
+        <!-- Formulario de Selección y Número -->
+        <div class="space-y-6">
+            <!-- 1. Selección de Mensaje -->
+            <div>
+                <label class="block text-lg font-medium text-gray-700 mb-2">
+                    1. Elige el tipo de mensaje:
+                </label>
+                <div class="space-y-3" id="messageOptions">
+                    <!-- Opción: Transferencia Bancaria -->
+                    <label class="flex items-center p-4 bg-blue-50 border border-blue-200 rounded-lg cursor-pointer hover:bg-blue-100">
+                        <input type="radio" name="messageType" value="transfer" id="radioTransfer" checked class="h-5 w-5 text-primary-blue focus:ring-primary-blue">
+                        <span class="ml-3 text-gray-800 font-semibold">
+                            💳 Datos de Transferencia Bancaria
+                        </span>
+                    </label>
+                    <!-- Opción: Sugerencias o Quejas -->
+                    <label class="flex items-center p-4 bg-yellow-50 border border-yellow-200 rounded-lg cursor-pointer hover:bg-yellow-100">
+                        <input type="radio" name="messageType" value="feedback" id="radioFeedback" class="h-5 w-5 text-primary-blue focus:ring-primary-blue">
+                        <span class="ml-3 text-gray-800 font-semibold">
+                            💬 Sugerencias o Quejas (Feedback)
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 2. Ingreso del Número de Celular -->
+            <div>
+                <label for="phoneNumber" class="block text-lg font-medium text-gray-700 mb-2">
+                    2. Número de Celular del Paciente (sin 0):
+                </label>
+                <div class="mt-1 rounded-lg shadow-sm phone-input-group border border-gray-300 focus-within:ring-2 focus-within:ring-primary-blue focus-within:border-primary-blue">
+                    <!-- Se elimina el borde del input principal y se lo pone al div contenedor para que se vea como un solo componente -->
+                    <span class="px-4 rounded-l-lg bg-gray-100 text-gray-500 font-bold text-base">
+                        +595
+                    </span>
+                    <input type="text" id="phoneNumber" value="981" placeholder="Ej: 981xxxxxx"
+                           class="flex-1 block w-full rounded-none rounded-r-lg p-3 text-gray-900 placeholder-gray-400 border-0 focus:ring-0 focus:outline-none"
+                           oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                           maxlength="9">
+                </div>
+                <p class="text-sm text-red-500 mt-2 hidden" id="errorMsg">
+                    ⚠️ Por favor, ingresa un número de celular válido (mínimo 6 dígitos).
+                </p>
+                <p class="text-sm text-gray-500 mt-2">
+                    *El paciente debe estar registrado en WhatsApp para recibir el mensaje.
+                </p>
+            </div>
+
+            <!-- 3. Botón Generar/Enviar -->
+            <button id="generateLinkBtn"
+                    class="whatsapp-button w-full flex items-center justify-center px-6 py-3 border border-transparent text-lg font-bold rounded-lg shadow-md text-white bg-whatsapp-green hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-whatsapp-green">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM6.5 9a1 1 0 100 2H10V9H6.5zm8 0a1 1 0 100 2H10V9h4.5z" clip-rule="evenodd" />
+                    <path d="M18.3 11.2a1 1 0 00-.7-.4h-2.1a.5.5 0 00-.5.5v1.2a.5.5 0 00.5.5h.3a5.5 5.5 0 01-5.6 5.5c-3.1 0-5.7-2.6-5.7-5.7s2.6-5.7 5.7-5.7c.3 0 .6 0 .9.1a.5.5 0 00.5-.5V3.8a.5.5 0 00-.5-.5h-.2A7.3 7.3 0 0010 2.5a7.5 7.5 0 107.5 7.5c0 .3 0 .6-.1.9z"/>
+                </svg>
+                Enviar Mensaje
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Definición de los mensajes pre-establecidos con saltos de línea normales (\n)
+        const MESSAGES = {
+            transfer: {
+                // Mensaje original con negritas (*)
+                text: "💳 *DATOS PARA TRANSFERENCIA BANCARIA* 🏥\n\nPara realizar pagos a Cuenta Corriente del Instituto Privado del Niño, por favor, utiliza los siguientes datos:\n\n*Razón Social:*\nInstituto Privado del Niño S.A.\n\n*RUC:*\n80000156-7\n\n*Banco:*\nITAÚ\n\n*Número de Cuenta:*\n000621805\n\n¡Gracias por tu colaboración!",
+            },
+            feedback: {
+                // Mensaje con emojis conflictivos (🙏 y 💙) ELIMINADOS
+                text: "💬 *¡Tu opinión nos ayuda a mejorar!* 💡\n\nAgradecemos profundamente que te tomes unos minutos para compartirnos tus comentarios o sugerencias.\n\nCada mensaje que recibimos nos ayuda a crecer, mejorar nuestros servicios y brindar una mejor atención a todos nuestros pacientes.\n\n*Podés escribirnos directamente a través de WhatsApp en el siguiente enlace:*\n👉 https://wa.link/6kmcnb\n\nDe todos modos, tu comentario será derivado al departamento correspondiente, ya que valoramos mucho cada sugerencia que nos permite seguir mejorando.\n\nLe agradecemos nuevamente por su mensaje y por la confianza en nuestro hospital. 🌷",
+            }
+        };
+
+        const phoneNumberInput = document.getElementById('phoneNumber');
+        const generateLinkBtn = document.getElementById('generateLinkBtn');
+        const errorMsg = document.getElementById('errorMsg');
+
+        // Función de codificación de URL robusta (MÉTODO FINAL PROBADO)
+        function customEncode(str) {
+            // Utilizamos la codificación estándar de URI, que es la más fiable.
+            return encodeURIComponent(str);
+        }
+
+        // Función para obtener el tipo de mensaje seleccionado
+        function getSelectedMessageType() {
+            const selectedRadio = document.querySelector('input[name="messageType"]:checked');
+            return selectedRadio ? selectedRadio.value : 'transfer'; // Valor predeterminado
+        }
+
+        // Evento al hacer clic en el botón
+        generateLinkBtn.addEventListener('click', () => {
+            const countryCode = '595'; // Código de país de Paraguay
+            let rawNumber = phoneNumberInput.value.trim();
+
+            // Validación simple del número (mínimo 6 dígitos)
+            if (rawNumber.length < 6) {
+                errorMsg.classList.remove('hidden');
+                phoneNumberInput.focus();
+                return;
+            }
+
+            // Ocultar mensaje de error si la validación es exitosa
+            errorMsg.classList.add('hidden');
+
+            // Construir el número completo (ej: 595981xxxxxx)
+            const fullNumber = countryCode + rawNumber;
+
+            // Obtener el mensaje y codificarlo
+            const selectedType = getSelectedMessageType();
+            const messageData = MESSAGES[selectedType];
+            
+            // Usar la función de codificación segura
+            const finalEncodedText = customEncode(messageData.text);
+
+            // Construir el enlace final de WhatsApp
+            const whatsappLink = `https://wa.me/${fullNumber}?text=${finalEncodedText}`;
+
+            // Abrir el enlace
+            window.open(whatsappLink, '_blank');
+        });
+
+        // Evento para limpiar el mensaje de error al escribir
+        phoneNumberInput.addEventListener('input', () => {
+            if (phoneNumberInput.value.length >= 6) {
+                errorMsg.classList.add('hidden');
+            }
+        });
+        
+    </script>
+</body>
+</html>
